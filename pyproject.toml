@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rattle-review"
+version = "0.1.0"
+description = "Flag contract weakening in a git diff: removed Requires/Ensures, deleted tests or asserts, added skips, lowered thresholds, removed evidence."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+keywords = ["rattle", "contracts", "code-review", "ai-agents", "ci", "security"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+rattle-review = "rattle_review.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/gsing120/rattle-review"
+
+[tool.setuptools.packages.find]
+include = ["rattle_review*"]

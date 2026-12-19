@@ -1,0 +1,24 @@
+name: rattle-review
+description: Flag contract weakening in a PR diff - removed Requires/Ensures, deleted tests or asserts, added skips, lowered thresholds, removed evidence.
+inputs:
+  base:
+    description: Base ref or SHA to diff against (BASE...HEAD)
+    required: false
+    default: HEAD~1
+  allow:
+    description: Path to a file with a written reason for the weakening
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: |
+        args=(--base "${{ inputs.base }}")
+        if [ -n "${{ inputs.allow }}" ]; then
+          args+=(--allow "${{ inputs.allow }}")
+        fi
+        PYTHONPATH="${{ github.action_path }}" python -m rattle_review "${args[@]}"
