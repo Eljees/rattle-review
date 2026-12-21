@@ -57,6 +57,30 @@ class TestReview(unittest.TestCase):
             main(["--diff-file", str(FIX / "clean.diff")]), 0)
         self.assertEqual(main(["--diff-file", "/nonexistent.diff"]), 2)
 
+    def test_missing_diff_file_suggests_stdin(self):
+        with tempfile.TemporaryDirectory() as td:
+            missing = Path(td) / "missing.diff"
+            proc = subprocess.run(
+                [sys.executable, "-m", "rattle_review", "--json",
+                 "--diff-file", str(missing)],
+                cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.stdout, "")
+        self.assertIn("missing.diff", proc.stderr)
+        self.assertIn("--diff-file -", proc.stderr)
+
+    def test_git_diff_failure_suggests_checking_base(self):
+        with tempfile.TemporaryDirectory() as td:
+            subprocess.run(["git", "init", "-q", td], check=True)
+            proc = subprocess.run(
+                [sys.executable, "-m", "rattle_review", "--base", "missing-ref"],
+                cwd=td, env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ROOT)},
+                capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.stdout, "")
+        self.assertIn("missing-ref...HEAD", proc.stderr)
+        self.assertIn("--base", proc.stderr)
+
     def test_allow_with_reason(self):
         with tempfile.TemporaryDirectory() as td:
             reason = Path(td) / "reason.txt"

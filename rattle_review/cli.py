@@ -47,6 +47,13 @@ def main(argv: list[str] | None = None) -> int:
         diff = _get_diff(args)
     except (OSError, RuntimeError) as e:
         print(f"rattle-review: {e}", file=sys.stderr)
+        if args.diff_file:
+            hint = "Check that the diff is readable or pipe it via --diff-file -."
+        elif isinstance(e, OSError):
+            hint = "Check that git is on PATH or use --diff-file FILE."
+        else:
+            hint = "Run inside a Git repository and choose an existing ref with --base REF."
+        print(f"Hint: {hint}", file=sys.stderr)
         return 2
 
     findings = review_diff(diff)
